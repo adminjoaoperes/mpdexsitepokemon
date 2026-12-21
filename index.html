@@ -632,6 +632,232 @@
       cursor: pointer;
     }
     .small-btn:hover { border-color: var(--red); }
+    /* ===== RESPONSIVIDADE MOBILE (MPdéx) ===== */
+@media (max-width: 768px) {
+  .topbar-inner {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .brand-title {
+    font-size: 1.65rem;
+  }
+
+  .brand-sub {
+    font-size: 0.62rem;
+  }
+
+  /* Busca em linha inteira no celular */
+  .search-wrap {
+    order: 3;
+    width: 100%;
+    min-width: 100%;
+  }
+
+  .search-wrap input {
+    font-size: 16px; /* Evita zoom automático no iOS */
+    padding: 10px;
+  }
+
+  .btn-red {
+    padding: 10px 14px;
+    font-size: 0.9rem;
+  }
+
+  /* Abas principais fáceis de tocar */
+  .nav-tabs {
+    width: 100%;
+    order: 2;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .nav-tab {
+    padding: 9px 6px;
+    font-size: 0.78rem;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .container {
+    padding: 12px 10px 40px;
+  }
+
+  .panel {
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+
+  /* Barra de regiões com rolagem lateral suave */
+  .region-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px;
+    gap: 6px;
+    scrollbar-width: none;
+  }
+
+  .region-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pill-btn {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    font-size: 0.82rem;
+  }
+
+  .filters-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .filter-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .filter-group select {
+    flex: 1;
+    font-size: 16px;
+  }
+
+  /* Grade de 2 colunas no celular */
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .card-top {
+    flex-direction: column;
+    text-align: center;
+    padding: 12px 8px 10px;
+    gap: 6px;
+  }
+
+  .card-img {
+    width: 82px;
+    height: 82px;
+  }
+
+  .card-name {
+    font-size: 0.98rem;
+  }
+
+  .card-body {
+    padding: 8px 10px 10px;
+    align-items: center;
+  }
+
+  .fav-btn {
+    width: 28px;
+    height: 28px;
+    top: 6px;
+    right: 6px;
+  }
+
+  /* Modal em tela cheia no celular */
+  .modal-backdrop {
+    padding: 0;
+  }
+
+  .modal {
+    max-width: 100%;
+    max-height: 100vh;
+    height: 100vh;
+    border-radius: 0;
+    border: none;
+  }
+
+  .modal-head {
+    padding: 12px 14px;
+  }
+
+  .modal-name {
+    font-size: 1.25rem;
+  }
+
+  .modal-body {
+    grid-template-columns: 1fr;
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .art-box {
+    min-height: 190px;
+    padding: 12px;
+  }
+
+  .art-box img {
+    width: 160px;
+    height: 160px;
+  }
+
+  /* Abas internas do modal com rolagem lateral */
+  .modal-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 8px;
+  }
+
+  .modal-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .m-tab {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+  }
+
+  .kv-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .stat-row {
+    grid-template-columns: 88px 34px 1fr;
+    font-size: 0.82rem;
+    gap: 8px;
+  }
+
+  /* Árvore evolutiva adaptada */
+  .evo-tree {
+    justify-content: center;
+  }
+
+  .evo-node {
+    min-width: 96px;
+    padding: 8px;
+  }
+
+  .evo-node img {
+    width: 56px;
+    height: 56px;
+  }
+
+  /* Mapas no celular */
+  .map-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .map-frame img {
+    max-height: 300px;
+  }
+}
+
+/* Telas bem estreitas (ex: iPhone SE / celulares menores) */
+@media (max-width: 390px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
   </style>
 </head>
 <body>
@@ -773,9 +999,9 @@
           id: 'kanto', name: 'Kanto', start: 1, end: 151, apiName: 'kanto',
           wikiTitle: 'Kanto',
           maps: [
-            'https://archives.bulbagarden.net/media/upload/thumb/2/25/LGPE_Kanto_Map.png/800px-LGPE_Kanto_Map.png',
+            'https://archives.bulbagarden.net/media/upload/2/25/LGPE_Kanto_Map.png',
             'https://archives.bulbagarden.net/media/upload/7/7d/PE_Kanto_Map.png',
-            'https://archives.bulbagarden.net/media/upload/thumb/b/ba/Kanto_Town_Map.png/600px-Kanto_Town_Map.png'
+            'https://img.pokemondb.net/artwork/large/kanto-map.jpg'
           ]
         },
         {
