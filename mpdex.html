@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>MPdéx — Enciclopédia Pokémon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f1014;
+      --surface: #181a21;
+      --surface-2: #22252f;
+      --surface-3: #2b2f3c;
+      --border: #323646;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --red: #e61e32;
+      --red-dark: #990f1d;
+      --red-glow: rgba(230, 30, 50, 0.35);
+      --gold: #f5b800;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: radial-gradient(circle at top, #2a0910 0%, var(--bg) 34%);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    a { color: #ff6b7a; }
+    button, input, select { font-family: inherit; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 16, 20, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .brand-title {
+      font-family: 'Bangers', cursive;
+      font-size: 2rem;
+      letter-spacing: 2px;
+      color: #ff263d;
+      -webkit-text-stroke: 1.5px #000;
+      text-shadow: 0 3px 0 #000;
+      line-height: 1;
+    }
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 700;
+    }
+    .search-wrap {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px;
+    }
+    .search-wrap input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 0.95rem;
+    }
+    .btn-red {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .btn-red:hover { background: #ff2a40; transform: translateY(-1px); }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-tab {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .nav-tab:hover { color: var(--text); background: var(--surface-2); }
+    .nav-tab.active {
+      color: #fff;
+      background: var(--red);
+      box-shadow: 0 4px 14px var(--red-glow);
+    }
+
+    /* Main container */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 18px 60px;
+    }
+
+    /* Controls panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .region-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .pill-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill-btn:hover { border-color: var(--red); }
+    .pill-btn.active {
+      background: var(--red);
+      border-color: #ff475a;
+      color: #fff;
+    }
+
+    .filters-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-group label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .filter-group select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    /* Cards grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--red);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+    .card-top {
+      background: linear-gradient(145deg, #7a0b17 0%, #1c1e26 78%);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-img {
+      width: 74px;
+      height: 74px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+      flex-shrink: 0;
+    }
+    .card-meta { min-width: 0; flex: 1; }
+    .card-num { font-size: 0.8rem; color: #ff8c98; font-weight: 800; }
+    .card-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      text-transform: capitalize;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fav-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(0,0,0,0.45);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 0.95rem;
+      display: grid;
+      place-items: center;
+    }
+    .fav-btn.active { color: var(--gold); border-color: var(--gold); }
+    .card-body {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .types-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .type-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #fff;
+      letter-spacing: 0.4px;
+    }
+
+    /* Status / Empty / Error */
+    .status-bar {
+      text-align: center;
+      color: var(--muted);
+      padding: 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .error-box {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+    }
+
+    /* Maps Section */
+    .map-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .map-grid { grid-template-columns: 1fr; }
+    }
+    .map-frame {
+      background: #0a0b0e;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+    .map-frame img {
+      width: 100%;
+      max-height: 460px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #14161c;
+    }
+    .map-info-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .map-info-card h2 { font-size: 1.5rem; color: #fff; }
+    .wiki-paragraphs {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      line-height: 1.62;
+      font-size: 0.93rem;
+      color: #e5e7eb;
+    }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .kv {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .kv span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .kv strong { font-size: 0.9rem; color: #fff; text-transform: capitalize; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(5px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 1040px;
+      max-height: 92vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+    }
+    .modal-head {
+      background: linear-gradient(120deg, #7a0b17 0%, #1c1e26 70%);
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-title-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .modal-num {
+      background: rgba(0,0,0,0.45);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+    .modal-name { font-size: 1.55rem; font-weight: 800; text-transform: capitalize; }
+    .modal-cat { font-size: 0.85rem; color: #f3c4c9; }
+    .close-btn {
+      background: rgba(0,0,0,0.45);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1.2rem;
+    }
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 820px) {
+      .modal-body { grid-template-columns: 1fr; }
+    }
+    .modal-left {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+    .art-box {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 230px;
+    }
+    .art-box img {
+      width: 190px;
+      height: 190px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 16px rgba(0,0,0,0.55));
+    }
+    .shiny-toggle {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(0,0,0,0.65);
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .shiny-toggle.active {
+      background: rgba(245, 184, 0, 0.2);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .forms-wrap {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+    }
+    .modal-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .m-tab {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .m-tab.active {
+      background: var(--red);
+      color: #fff;
+      border-color: #ff4a5d;
+    }
+
+    /* Stats */
+    .stat-row {
+      display: grid;
+      grid-template-columns: 110px 42px 1fr;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .stat-track {
+      height: 11px;
+      background: var(--surface-3);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .stat-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff2a40, #f5b800);
+      border-radius: 999px;
+    }
+
+    /* Evolution Tree */
+    .evo-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .evo-group-title {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .evo-tree {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .evo-node {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      min-width: 110px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .evo-node:hover { border-color: var(--red); }
+    .evo-node img { width: 68px; height: 68px; object-fit: contain; }
+    .evo-node small { display: block; color: var(--muted); font-size: 0.72rem; font-weight: 700; }
+    .evo-node strong { display: block; font-size: 0.88rem; text-transform: capitalize; margin-top: 2px; }
+    .evo-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #ff5b6c;
+      font-size: 0.74rem;
+      font-weight: 700;
+      max-width: 110px;
+      text-align: center;
+    }
+    .evo-arrow span:first-child { font-size: 1.15rem; }
+    .evo-branches {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .evo-branch-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Games list */
+    .gen-block {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .gen-block h4 {
+      font-size: 0.82rem;
+      color: #ff8c98;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .game-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .game-chip {
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+    }
+    .tag.legend { background: rgba(245,184,0,0.2); border-color: var(--gold); color: var(--gold); }
+    .tag.myth { background: rgba(232,121,197,0.2); border-color: #e879c5; color: #f5b4e1; }
+    .tag.baby { background: rgba(79,209,217,0.2); border-color: #4fd1d9; color: #9df0f5; }
+
+    .hidden { display: none !important; }
+    .small-btn {
+      background: var(--surface-3);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .small-btn:hover { border-color: var(--red); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome">
+        <svg width="42" height="42" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="46" r="36" fill="#fff" stroke="#000" stroke-width="6"/>
+          <path d="M14 46 A36 36 0 0 1 86 46 Z" fill="#e61e32" stroke="#000" stroke-width="6"/>
+          <line x1="14" y1="46" x2="86" y2="46" stroke="#000" stroke-width="8"/>
+          <circle cx="50" cy="46" r="11" fill="#fff" stroke="#000" stroke-width="6"/>
+        </svg>
+        <div>
+          <div class="brand-title">MPdéx</div>
+          <div class="brand-sub">PokéAPI + Bulbapedia</div>
+        </div>
+      </div>
+
+      <form class="search-wrap" id="searchForm">
+        <input id="searchInput" type="text" placeholder="Buscar por nome ou número (ex: pikachu, 25, eevee, meowth)..." />
+        <button type="submit" class="btn-red">Buscar</button>
+      </form>
+
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-view="pokedex">Pokédex</button>
+        <button class="nav-tab" data-view="maps">Mapas das Regiões</button>
+        <button class="nav-tab" data-view="special">Formas Especiais</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="globalError" class="error-box hidden"></div>
+
+    <!-- VIEW: POKEDEX -->
+    <section id="view-pokedex">
+      <div class="panel">
+        <div class="region-bar" id="regionBar"></div>
+        <div class="filters-row">
+          <div class="filter-group">
+            <label for="typeFilter">Filtrar por tipo:</label>
+            <select id="typeFilter"></select>
+          </div>
+          <div class="filter-group">
+            <button type="button" class="pill-btn" id="favOnlyBtn">★ Favoritos (0)</button>
+          </div>
+        </div>
+      </div>
+      <div id="dexStatus" class="status-bar"></div>
+      <div id="dexGrid" class="grid"></div>
+    </section>
+
+    <!-- VIEW: MAPS -->
+    <section id="view-maps" class="hidden">
+      <div class="panel">
+        <div class="region-bar" id="mapRegionBar"></div>
+        <div id="mapContent"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: SPECIAL FORMS -->
+    <section id="view-special" class="hidden">
+      <div class="panel">
+        <div class="region-bar" id="specialBar"></div>
+        <div id="specialStatus" class="status-bar"></div>
+        <div id="specialGrid" class="grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div class="modal-title-group">
+          <span class="modal-num" id="mNum">#0000</span>
+          <div>
+            <div class="modal-name" id="mName">Pokémon</div>
+            <div class="modal-cat" id="mCat"></div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="small-btn" id="mCryBtn">🔊 Grito</button>
+          <button class="close-btn" id="mCloseBtn">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-left">
+          <div class="art-box">
+            <button class="shiny-toggle" id="mShinyBtn">✨ Normal</button>
+            <img id="mImg" src="" alt="" />
+          </div>
+          <div class="types-row" id="mTypes"></div>
+          <div class="forms-wrap" id="mForms"></div>
+        </div>
+
+        <div class="modal-right">
+          <div class="modal-tabs" id="mTabs">
+            <button class="m-tab active" data-tab="about">Sobre & Bulbapedia</button>
+            <button class="m-tab" data-tab="stats">Status Base</button>
+            <button class="m-tab" data-tab="evo">Linha Evolutiva</button>
+            <button class="m-tab" data-tab="games">Jogos</button>
+            <button class="m-tab" data-tab="types">Efetividade de Tipos</button>
+          </div>
+          <div id="mTabContent"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const TYPE_PT = {
+        normal: 'Normal', fire: 'Fogo', water: 'Água', electric: 'Elétrico',
+        grass: 'Planta', ice: 'Gelo', fighting: 'Lutador', poison: 'Venenoso',
+        ground: 'Terrestre', flying: 'Voador', psychic: 'Psíquico', bug: 'Inseto',
+        rock: 'Pedra', ghost: 'Fantasma', dragon: 'Dragão', dark: 'Sombrio',
+        steel: 'Aço', fairy: 'Fada'
+      };
+
+      const TYPE_COLOR = {
+        normal: '#9099a1', fire: '#ff6b2b', water: '#2c8ff5', electric: '#d9a400',
+        grass: '#3db85b', ice: '#33b5c4', fighting: '#c93848', poison: '#9b4dca',
+        ground: '#b87333', flying: '#6c92e6', psychic: '#e64971', bug: '#78b024',
+        rock: '#9e8f5e', ghost: '#5a5fa8', dragon: '#4d65d6', dark: '#4a4350',
+        steel: '#688296', fairy: '#d66cb3'
+      };
+
+      const REGIONS = [
+        {
+          id: 'all', name: 'Todas', start: 1, end: 1025, apiName: null,
+          wikiTitle: 'Pokémon_world',
+          maps: []
+        },
+        {
+          id: 'kanto', name: 'Kanto', start: 1, end: 151, apiName: 'kanto',
+          wikiTitle: 'Kanto',
+          maps: [
+            'https://archives.bulbagarden.net/media/upload/thumb/2/25/LGPE_Kanto_Map.png/800px-LGPE_Kanto_Map.png',
+            'https://archives.bulbagarden.net/media/upload/7/7d/PE_Kanto_Map.png',
+            'https://archives.bulbagarden.net/media/upload/thumb/b/ba/Kanto_Town_Map.png/600px-Kanto_Town_Map.png'
+          ]
+        },
+        {
+          id: 'johto', name: 'Johto', start: 152, end: 251, apiName: 'johto',
+          wikiTitle: 'Johto',
+          maps: [
+            'https://archives.bulbagarden.net/media/upload/thumb/6/64/JohtoMap.png/800px-JohtoMap.png',
+            'https://archives.bulbagarden.net/media/upload/thumb/b/b9/HGSS_Johto.png/800px-HGSS_Johto.png'
+          ]
+        },
+        {
+          id: 'hoenn', name: 'Hoenn', start: 252, end: 386, apiName: 'hoenn',
+          wikiTitle: 'Hoenn',
+          maps: [
+            'https://archives.bulbagarden.net/media/upload/thumb/8/85/Hoenn_ORAS.png/800px-Hoenn_ORAS.png',
+            'https://archives.bulbagarden.net/media/upload/thumb/3/3e/Hoenn_E.png/800px-Hoenn_E.png'
+          ]
+        },
+        {
+          id: 'sinnoh', name: 'Sinnoh', start: 387, end: 493, apiName: 'sinnoh',
+          wikiTitle: 'Sinnoh',
+          maps: [
+            'https://archives.bulbagarden.net/media/upload/thumb/0/08/Sinnoh_BDSP_artwork.png/800px-Sinnoh_BDSP_artwork.png',
+            'https://archives.bulbagarden.net/media/upload/thumb/d/d3/Sinnoh_Pt.png/800px-Sinnoh_Pt.png'
+          ]
+        },
+        {
+          id: 'unova', name: 'Unova', start: 494, end: 649, apiName: 'unova',
+          wikiTitle: 'Unova',
+          maps: [
+            'https://archives.bulbagarden.net/media/upload/thumb/f/fc/Unova_B2W2_alt.png/800px-Unova_B2W2_alt.png',
+            'https://archives.bulbagarden.net/media/upload/thumb/3/30/Unova_BW.png/800px-Unova_BW.png'
+          ]
+        },
+        {
+          id: 'kalos', name: 'Kalos', start: 650, end: 721, apiName: 'kalos',
+          wikiTitle: 'Kalos',
+          maps: [
+            'https://archives.bulbagarden.net/media/upload/thumb/8/8a/Kalos_alt.png/800px-Kalos_alt.png'
+          ]
+        },
+        {
+          id: 'alola', name: 'Alola', start: 722, end: 809, apiName: 'alola',
+          wikiTitle: 'Alola',
+          maps: [
+            'https://archives.bulbagarden.net/media/upload/thumb/0/0b/Alola_USUM_artwork.png/800px-Alola_USUM_artwork.png'
+          ]
+        },
+        {
+          id: 'galar', name: 'Galar', start: 810, end: 898, apiName: 'galar',
+          wikiTitle: 'Galar',
+          maps: [
+            'https://archives.bulbagarden.net/media/upload/thumb/c/ce/Galar_artwork.png/800px-Galar_artwork.png'
+          ]
+        },
+        {
+          id: 'hisui', name: 'Hisui', start: 899, end: 905, apiName: 'hisui',
+          wikiTitle: 'Hisui',
+          maps: [
+            'https://archives.bulbagarden.net/media/upload/thumb/1/19/Hisui_map.png/800px-Hisui_map.png'
+          ]
+        },
+        {
+          id: 'paldea', name: 'Paldea', start: 906, end: 1025, apiName: 'paldea',
+          wikiTitle: 'Paldea',
+          maps: [
+            'https://archives.bulbagarden.net/media/upload/thumb/f/fd/Paldea_artwork.png/800px-Paldea_artwork.png'
+          ]
+        }
+      ];
+
+      const VERSION_GEN = {
+        'red': 'Geração I', 'blue': 'Geração I', 'yellow': 'Geração I',
+        'gold': 'Geração II', 'silver': 'Geração II', 'crystal': 'Geração II',
+        'ruby': 'Geração III', 'sapphire': 'Geração III', 'emerald': 'Geração III',
+        'firered': 'Geração III', 'leafgreen': 'Geração III',
+        'diamond': 'Geração IV', 'pearl': 'Geração IV', 'platinum': 'Geração IV',
+        'heartgold': 'Geração IV', 'soulsilver': 'Geração IV',
+        'black': 'Geração V', 'white': 'Geração V', 'black-2': 'Geração V', 'white-2': 'Geração V',
+        'x': 'Geração VI', 'y': 'Geração VI', 'omega-ruby': 'Geração VI', 'alpha-sapphire': 'Geração VI',
+        'sun': 'Geração VII', 'moon': 'Geração VII', 'ultra-sun': 'Geração VII', 'ultra-moon': 'Geração VII',
+        'lets-go-pikachu': 'Geração VII', 'lets-go-eevee': 'Geração VII',
+        'sword': 'Geração VIII', 'shield': 'Geração VIII',
+        'brilliant-diamond': 'Geração VIII', 'shining-pearl': 'Geração VIII', 'legends-arceus': 'Geração VIII',
+        'scarlet': 'Geração IX', 'violet': 'Geração IX'
+      };
+
+      const REGIONAL_EVO_OVERRIDES = {
+        meowth: [
+          {
+            title: 'Meowth (Kanto)',
+            nodes: [
+              { id: 52, name: 'meowth', label: 'Meowth' },
+              { id: 53, name: 'persian', label: 'Persian', cond: 'Nível 28' }
+            ]
+          },
+          {
+            title: 'Meowth (Alola)',
+            nodes: [
+              { id: 10107, name: 'meowth-alola', label: 'Meowth (Alola)' },
+              { id: 10108, name: 'persian-alola', label: 'Persian (Alola)', cond: 'Amizade alta' }
+            ]
+          },
+          {
+            title: 'Meowth (Galar)',
+            nodes: [
+              { id: 10161, name: 'meowth-galar', label: 'Meowth (Galar)' },
+              { id: 863, name: 'perrserker', label: 'Perrserker', cond: 'Nível 28' }
+            ]
+          }
+        ],
+        persian: 'meowth',
+        perrserker: 'meowth',
+        wooper: [
+          {
+            title: 'Wooper (Johto)',
+            nodes: [
+              { id: 194, name: 'wooper', label: 'Wooper' },
+              { id: 195, name: 'quagsire', label: 'Quagsire', cond: 'Nível 20' }
+            ]
+          },
+          {
+            title: 'Wooper (Paldea)',
+            nodes: [
+              { id: 10253, name: 'wooper-paldea', label: 'Wooper (Paldea)' },
+              { id: 980, name: 'clodsire', label: 'Clodsire', cond: 'Nível 20' }
+            ]
+          }
+        ],
+        quagsire: 'wooper',
+        clodsire: 'wooper',
+        farfetchd: [
+          {
+            title: "Farfetch'd (Galar)",
+            nodes: [
+              { id: 10166, name: 'farfetchd-galar', label: "Farfetch'd (Galar)" },
+              { id: 865, name: 'sirfetchd', label: "Sirfetch'd", cond: '3 acertos críticos em 1 batalha' }
+            ]
+          }
+        ],
+        sirfetchd: 'farfetchd',
+        zigzagoon: [
+          {
+            title: 'Zigzagoon (Hoenn)',
+            nodes: [
+              { id: 263, name: 'zigzagoon', label: 'Zigzagoon' },
+              { id: 264, name: 'linoone', label: 'Linoone', cond: 'Nível 20' }
+            ]
+          },
+          {
+            title: 'Zigzagoon (Galar)',
+            nodes: [
+              { id: 10174, name: 'zigzagoon-galar', label: 'Zigzagoon (Galar)' },
+              { id: 10175, name: 'linoone-galar', label: 'Linoone (Galar)', cond: 'Nível 20' },
+              { id: 862, name: 'obstagoon', label: 'Obstagoon', cond: 'Nível 35 (Noite)' }
+            ]
+          }
+        ],
+        linoone: 'zigzagoon',
+        obstagoon: 'zigzagoon',
+        corsola: [
+          {
+            title: 'Corsola (Galar)',
+            nodes: [
+              { id: 10173, name: 'corsola-galar', label: 'Corsola (Galar)' },
+              { id: 864, name: 'cursola', label: 'Cursola', cond: 'Nível 38' }
+            ]
+          }
+        ],
+        cursola: 'corsola',
+        yamask: [
+          {
+            title: 'Yamask (Unova)',
+            nodes: [
+              { id: 562, name: 'yamask', label: 'Yamask' },
+              { id: 563, name: 'cofagrigus', label: 'Cofagrigus', cond: 'Nível 34' }
+            ]
+          },
+          {
+            title: 'Yamask (Galar)',
+            nodes: [
+              { id: 10179, name: 'yamask-galar', label: 'Yamask (Galar)' },
+              { id: 867, name: 'runerigus', label: 'Runerigus', cond: '49+ de dano sob o arco em Dusty Bowl' }
+            ]
+          }
+        ],
+        cofagrigus: 'yamask',
+        runerigus: 'yamask',
+        qwilfish: [
+          {
+            title: 'Qwilfish (Hisui)',
+            nodes: [
+              { id: 10234, name: 'qwilfish-hisui', label: 'Qwilfish (Hisui)' },
+              { id: 904, name: 'overqwil', label: 'Overqwil', cond: 'Usar Barb Barrage (Estilo Forte) 20x' }
+            ]
+          }
+        ],
+        overqwil: 'qwilfish',
+        sneasel: [
+          {
+            title: 'Sneasel (Johto)',
+            nodes: [
+              { id: 215, name: 'sneasel', label: 'Sneasel' },
+              { id: 461, name: 'weavile', label: 'Weavile', cond: 'Subir nível segurando Razor Claw (Noite)' }
+            ]
+          },
+          {
+            title: 'Sneasel (Hisui)',
+            nodes: [
+              { id: 10235, name: 'sneasel-hisui', label: 'Sneasel (Hisui)' },
+              { id: 903, name: 'sneasler', label: 'Sneasler', cond: 'Subir nível segurando Razor Claw (Dia)' }
+            ]
+          }
+        ],
+        weavile: 'sneasel',
+        sneasler: 'sneasel',
+        'mr-mime': [
+          {
+            title: 'Mime Jr. → Mr. Mime (Kanto)',
+            nodes: [
+              { id: 439, name: 'mime-jr', label: 'Mime Jr.' },
+              { id: 122, name: 'mr-mime', label: 'Mr. Mime', cond: 'Saber Mimic' }
+            ]
+          },
+          {
+            title: 'Mime Jr. → Mr. Mime (Galar) → Mr. Rime',
+            nodes: [
+              { id: 439, name: 'mime-jr', label: 'Mime Jr.' },
+              { id: 10168, name: 'mr-mime-galar', label: 'Mr. Mime (Galar)', cond: 'Saber Mimic' },
+              { id: 866, name: 'mr-rime', label: 'Mr. Rime', cond: 'Nível 42' }
+            ]
+          }
+        ],
+        'mr-rime': 'mr-mime'
+      };
+
+      const SPECIAL_GROUPS = [
+        { id: 'mega', label: 'Mega Evoluções', match: n => n.includes('-mega') },
+        { id: 'gmax', label: 'Gigantamax', match: n => n.includes('-gmax') },
+        { id: 'alola', label: 'Formas de Alola', match: n => n.includes('-alola') },
+        { id: 'galar', label: 'Formas de Galar', match: n => n.includes('-galar') },
+        { id: 'hisui', label: 'Formas de Hisui', match: n => n.includes('-hisui') },
+        { id: 'paldea', label: 'Formas de Paldea', match: n => n.includes('-paldea') },
+        { id: 'primal', label: 'Primal / Origem', match: n => n.includes('-primal') || n.includes('-origin') }
+      ];
+
+      // State
+      const state = {
+        region: 'kanto',
+        typeFilter: 'all',
+        favOnly: false,
+        favs: new Set(JSON.parse(localStorage.getItem('mpdex_favs') || '[]')),
+        pokemonList: [],
+        pokemonCache: new Map(),
+        speciesCache: new Map(),
+        wikiCache: new Map(),
+        typeDataCache: new Map(),
+        activeModal: {
+          basePokemon: null,
+          currentPokemon: null,
+          species: null,
+          shiny: false,
+          tab: 'about',
+          showOriginal: false
+        },
+        specialLoaded: false,
+        allFormsList: []
+      };
+
+      // Helpers
+      const el = id => document.getElementById(id);
+      const showError = msg => {
+        const box = el('globalError');
+        if (!msg) { box.classList.add('hidden'); box.textContent = ''; return; }
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      };
+      const artUrl = id => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+      const idFromUrl = url => Number((url || '').split('/').filter(Boolean).pop() || 0);
+      const cap = str => (str || '').replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+
+      async function fetchJson(url) {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status} ao acessar ${url}`);
+        return res.json();
+      }
+
+      async function translatePT(text) {
+        if (!text || !text.trim()) return text;
+        const key = 'mpdex_tr_' + text.slice(0, 120).replace(/\s+/g, '_');
+        try {
+          const cached = localStorage.getItem(key);
+          if (cached) return cached;
+        } catch {}
+        try {
+          const chunk = text.slice(0, 480);
+          const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=en|pt-BR`);
+          if (!res.ok) return text;
+          const data = await res.json();
+          const tr = data?.responseData?.translatedText || text;
+          try { localStorage.setItem(key, tr); } catch {}
+          return tr;
+        } catch {
+          return text;
+        }
+      }
+
+      async function fetchWikiParagraphs(title) {
+        if (state.wikiCache.has(title)) return state.wikiCache.get(title);
+        const url = `https://bulbapedia.bulbagarden.net/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles=${encodeURIComponent(title)}&format=json&origin=*`;
+        const wikiUrl = `https://bulbapedia.bulbagarden.net/wiki/${encodeURIComponent(title)}`;
+        try {
+          const data = await fetchJson(url);
+          const page = Object.values(data?.query?.pages || {})[0];
+          const raw = (page?.extract || '').trim();
+          const paragraphs = raw
+            ? raw.split(/\n+/).map(p => p.trim()).filter(Boolean).slice(0, 5)
+            : [];
+          const out = { paragraphs, wikiUrl };
+          state.wikiCache.set(title, out);
+          return out;
+        } catch {
+          return { paragraphs: [], wikiUrl };
+        }
+      }
+
+      function renderTypeBadges(types) {
+        return (types || []).map(t => {
+          const n = t.type ? t.type.name : t;
+          return `<span class="type-badge" style="background:${TYPE_COLOR[n] || '#555'}">${TYPE_PT[n] || n}</span>`;
+        }).join('');
+      }
+
+      function updateFavCount() {
+        el('favOnlyBtn').textContent = `★ Favoritos (${state.favs.size})`;
+        el('favOnlyBtn').classList.toggle('active', state.favOnly);
+      }
+
+      function saveFavs() {
+        localStorage.setItem('mpdex_favs', JSON.stringify([...state.favs]));
+        updateFavCount();
+      }
+
+      // Navigation
+      function switchView(view) {
+        document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+        ['pokedex', 'maps', 'special'].forEach(v => el(`view-${v}`).classList.toggle('hidden', v !== view));
+        if (view === 'maps') renderMapRegion(state.region === 'all' ? 'kanto' : state.region);
+        if (view === 'special') initSpecialForms();
+      }
+
+      // Region Bar & Pokédex
+      function initControls() {
+        const rb = el('regionBar');
+        rb.innerHTML = REGIONS.map(r =>
+          `<button type="button" class="pill-btn ${r.id === state.region ? 'active' : ''}" data-region="${r.id}">${r.name}</button>`
+        ).join('');
+        rb.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.region = btn.dataset.region;
+            rb.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+            renderDexGrid();
+          });
+        });
+
+        const tf = el('typeFilter');
+        tf.innerHTML = `<option value="all">Todos os Tipos</option>` +
+          Object.keys(TYPE_PT).map(t => `<option value="${t}">${TYPE_PT[t]}</option>`).join('');
+        tf.addEventListener('change', () => {
+          state.typeFilter = tf.value;
+          renderDexGrid();
+        });
+
+        el('favOnlyBtn').addEventListener('click', () => {
+          state.favOnly = !state.favOnly;
+          updateFavCount();
+          renderDexGrid();
+        });
+
+        // Map Region Bar
+        const mrb = el('mapRegionBar');
+        mrb.innerHTML = REGIONS.filter(r => r.id !== 'all').map(r =>
+          `<button type="button" class="pill-btn" data-map="${r.id}">${r.name}</button>`
+        ).join('');
+        mrb.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => renderMapRegion(btn.dataset.map));
+        });
+
+        updateFavCount();
+      }
+
+      async function loadAllPokemonIndex() {
+        el('dexStatus').textContent = 'Carregando lista completa de Pokémon...';
+        try {
+          const data = await fetchJson('https://pokeapi.co/api/v2/pokemon?limit=1025&offset=0');
+          state.pokemonList = (data.results || []).map((p, idx) => ({
+            id: idx + 1,
+            name: p.name,
+            url: p.url
+          }));
+          renderDexGrid();
+        } catch (err) {
+          showError(`Erro ao carregar a PokéAPI: ${err.message}`);
+          el('dexStatus').textContent = '';
+        }
+      }
+
+      async function getPokemonByNameOrId(idOrName) {
+        const key = String(idOrName).toLowerCase();
+        if (state.pokemonCache.has(key)) return state.pokemonCache.get(key);
+        const data = await fetchJson(`https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(key)}`);
+        state.pokemonCache.set(String(data.id), data);
+        state.pokemonCache.set(data.name.toLowerCase(), data);
+        return data;
+      }
+
+      async function renderDexGrid() {
+        const grid = el('dexGrid');
+        const status = el('dexStatus');
+        const reg = REGIONS.find(r => r.id === state.region) || REGIONS[1];
+
+        let list = state.pokemonList.filter(p => p.id >= reg.start && p.id <= reg.end);
+        if (state.favOnly) list = list.filter(p => state.favs.has(p.id));
+
+        if (state.typeFilter !== 'all') {
+          status.textContent = `Filtrando por tipo ${TYPE_PT[state.typeFilter]}...`;
+          try {
+            if (!state.typeDataCache.has(state.typeFilter)) {
+              state.typeDataCache.set(state.typeFilter, await fetchJson(`https://pokeapi.co/api/v2/type/${state.typeFilter}`));
+            }
+            const tData = state.typeDataCache.get(state.typeFilter);
+            const allowed = new Set((tData.pokemon || []).map(x => idFromUrl(x.pokemon.url)));
+            list = list.filter(p => allowed.has(p.id));
+          } catch (err) {
+            showError(`Erro ao filtrar tipo: ${err.message}`);
+          }
+        }
+
+        const slice = list.slice(0, 60);
+        if (!slice.length) {
+          grid.innerHTML = '';
+          status.textContent = 'Nenhum Pokémon encontrado com esses filtros.';
+          return;
+        }
+
+        status.textContent = `Exibindo ${slice.length} de ${list.length} Pokémon em ${reg.name}.`;
+        grid.innerHTML = slice.map(p => {
+          const isFav = state.favs.has(p.id);
+          return `
+            <article class="card" data-id="${p.id}">
+              <div class="card-top">
+                <img class="card-img" loading="lazy" src="${artUrl(p.id)}" alt="${p.name}" />
+                <div class="card-meta">
+                  <div class="card-num">#${String(p.id).padStart(4, '0')}</div>
+                  <div class="card-name">${cap(p.name)}</div>
+                </div>
+                <button class="fav-btn ${isFav ? 'active' : ''}" data-fav="${p.id}" title="Favoritar">${isFav ? '★' : '☆'}</button>
+              </div>
+              <div class="card-body">
+                <div class="types-row" id="types-${p.id}"><span class="type-badge" style="background:#323646">Clique para detalhes</span></div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.card').forEach(card => {
+          card.addEventListener('click', e => {
+            if (e.target.closest('.fav-btn')) return;
+            openModal(Number(card.dataset.id));
+          });
+        });
+
+        grid.querySelectorAll('.fav-btn').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            const id = Number(btn.dataset.fav);
+            if (state.favs.has(id)) state.favs.delete(id); else state.favs.add(id);
+            saveFavs();
+            renderDexGrid();
+          });
+        });
+      }
+
+      // Region Maps (with Kanto fixed + fallback chain)
+      async function renderMapRegion(regionId) {
+        const reg = REGIONS.find(r => r.id === regionId) || REGIONS[1];
+        el('mapRegionBar').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.map === reg.id));
+
+        const container = el('mapContent');
+        container.innerHTML = `<div class="status-bar">Carregando mapa oficial e informações de ${reg.name}...</div>`;
+
+        let wiki = { paragraphs: [], wikiUrl: `https://bulbapedia.bulbagarden.net/wiki/${reg.wikiTitle}` };
+        let apiRegion = null;
+        try {
+          [wiki, apiRegion] = await Promise.all([
+            fetchWikiParagraphs(reg.wikiTitle),
+            reg.apiName ? fetchJson(`https://pokeapi.co/api/v2/region/${reg.apiName}`).catch(() => null) : Promise.resolve(null)
+          ]);
+        } catch {}
+
+        const translated = await Promise.all((wiki.paragraphs || []).map(p => translatePT(p)));
+        const firstMap = reg.maps[0] || '';
+        const fallbacks = JSON.stringify(reg.maps.slice(1)).replace(/"/g, '"');
+
+        container.innerHTML = `
+          <div class="map-grid">
+            <div class="map-frame">
+              <img id="regionMapImg" referrerpolicy="no-referrer" src="${firstMap}" data-fallbacks="${fallbacks}" alt="Mapa oficial de ${reg.name}" />
+              <div style="margin-top:8px; font-size:0.82rem; color:var(--muted);">
+                Mapa oficial de <strong style="color:#fff">${reg.name}</strong> (#${String(reg.start).padStart(4,'0')} – #${String(reg.end).padStart(4,'0')})
+              </div>
+            </div>
+            <div class="map-info-card">
+              <h2>Região de ${reg.name}</h2>
+              <div class="kv-grid">
+                <div class="kv"><span>Geração Principal</span><strong>${apiRegion?.main_generation?.name ? cap(apiRegion.main_generation.name) : '—'}</strong></div>
+                <div class="kv"><span>Locais Registrados</span><strong>${apiRegion?.locations ? apiRegion.locations.length : '—'}</strong></div>
+                <div class="kv"><span>Pokédex Regional</span><strong>#${reg.start} – #${reg.end}</strong></div>
+              </div>
+              <div class="wiki-paragraphs">
+                ${translated.length
+                  ? translated.map(p => `<p>${p}</p>`).join('')
+                  : `<p>Consulte a página oficial de ${reg.name} na Bulbapedia para mais detalhes históricos e geográficos.</p>`}
+              </div>
+              <div>
+                <a class="small-btn" href="${wiki.wikiUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none; display:inline-block;">
+                  Abrir ${reg.name} na Bulbapedia ↗
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const img = el('regionMapImg');
+        if (img) {
+          img.addEventListener('error', () => {
+            try {
+              const list = JSON.parse(img.dataset.fallbacks || '[]');
+              if (list.length > 0) {
+                img.src = list.shift();
+                img.dataset.fallbacks = JSON.stringify(list);
+              }
+            } catch {}
+          });
+        }
+      }
+
+      // Special Forms view
+      async function initSpecialForms() {
+        const bar = el('specialBar');
+        if (!state.specialLoaded) {
+          bar.innerHTML = SPECIAL_GROUPS.map((g, i) =>
+            `<button type="button" class="pill-btn ${i === 0 ? 'active' : ''}" data-sp="${g.id}">${g.label}</button>`
+          ).join('');
+          bar.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', () => {
+              bar.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+              renderSpecialGroup(btn.dataset.sp);
+            });
+          });
+          el('specialStatus').textContent = 'Carregando formas especiais...';
+          try {
+            const data = await fetchJson('https://pokeapi.co/api/v2/pokemon?limit=1500&offset=0');
+            state.allFormsList = (data.results || []).map(p => ({ id: idFromUrl(p.url), name: p.name }));
+            state.specialLoaded = true;
+          } catch (err) {
+            el('specialStatus').textContent = `Erro: ${err.message}`;
+            return;
+          }
+        }
+        renderSpecialGroup('mega');
+      }
+
+      function renderSpecialGroup(groupId) {
+        const group = SPECIAL_GROUPS.find(g => g.id === groupId) || SPECIAL_GROUPS[0];
+        const items = state.allFormsList.filter(p => p.id >= 10000 && group.match(p.name)).slice(0, 60);
+        el('specialStatus').textContent = `${items.length} formas encontradas em "${group.label}".`;
+        el('specialGrid').innerHTML = items.map(p => `
+          <article class="card" data-id="${p.id}">
+            <div class="card-top">
+              <img class="card-img" loading="lazy" src="${artUrl(p.id)}" alt="${p.name}" />
+              <div class="card-meta">
+                <div class="card-num">#${p.id}</div>
+                <div class="card-name">${cap(p.name)}</div>
+              </div>
+            </div>
+          </article>
+        `).join('');
+        el('specialGrid').querySelectorAll('.card').forEach(c => {
+          c.addEventListener('click', () => openModal(Number(c.dataset.id)));
+        });
+      }
+
+      // Modal
+      async function openModal(idOrName) {
+        el('modalBackdrop').classList.add('open');
+        el('mTabContent').innerHTML = `<div class="status-bar">Carregando informações completas...</div>`;
+        try {
+          const poke = await getPokemonByNameOrId(idOrName);
+          const speciesUrl = poke.species?.url;
+          let species = null;
+          if (speciesUrl) {
+            if (state.speciesCache.has(speciesUrl)) species = state.speciesCache.get(speciesUrl);
+            else {
+              species = await fetchJson(speciesUrl);
+              state.speciesCache.set(speciesUrl, species);
+            }
+          }
+
+          state.activeModal = {
+            basePokemon: poke,
+            currentPokemon: poke,
+            species,
+            shiny: false,
+            tab: 'about',
+            showOriginal: false
+          };
+          renderModalHeader();
+          renderModalTab('about');
+        } catch (err) {
+          el('mTabContent').innerHTML = `<div class="error-box">Erro ao abrir Pokémon: ${err.message}</div>`;
+        }
+      }
+
+      function renderModalHeader() {
+        const { currentPokemon: p, species, shiny } = state.activeModal;
+        el('mNum').textContent = `#${String(p.id).padStart(4, '0')}`;
+        el('mName').textContent = cap(p.name);
+        const genus = (species?.genera || []).find(g => g.language.name === 'en')?.genus || '';
+        el('mCat').textContent = genus;
+        el('mTypes').innerHTML = renderTypeBadges(p.types);
+
+        const img = shiny
+          ? (p.sprites?.other?.['official-artwork']?.front_shiny || p.sprites?.front_shiny || artUrl(p.id))
+          : (p.sprites?.other?.['official-artwork']?.front_default || p.sprites?.front_default || artUrl(p.id));
+        el('mImg').src = img;
+        el('mShinyBtn').classList.toggle('active', shiny);
+        el('mShinyBtn').textContent = shiny ? '✨ Shiny' : '✨ Normal';
+
+        // Varieties / Special forms
+        const varieties = species?.varieties || [];
+        el('mForms').innerHTML = varieties.length > 1
+          ? varieties.map(v => {
+              const active = v.pokemon.name === p.name;
+              const label = v.is_default ? 'Padrão' : cap(v.pokemon.name.replace(species.name + '-', ''));
+              return `<button type="button" class="pill-btn ${active ? 'active' : ''}" data-var="${v.pokemon.name}">${label}</button>`;
+            }).join('')
+          : '';
+        el('mForms').querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const nextPoke = await getPokemonByNameOrId(btn.dataset.var);
+            state.activeModal.currentPokemon = nextPoke;
+            renderModalHeader();
+            renderModalTab(state.activeModal.tab);
+          });
+        });
+
+        el('mTabs').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.tab === state.activeModal.tab));
+      }
+
+      async function renderModalTab(tab) {
+        state.activeModal.tab = tab;
+        el('mTabs').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        const box = el('mTabContent');
+        const { currentPokemon: p, species } = state.activeModal;
+
+        if (tab === 'about') {
+          box.innerHTML = `<div class="status-bar">Carregando resumo completo da Bulbapedia...</div>`;
+          const baseName = cap(species?.name || p.name);
+          const wiki = await fetchWikiParagraphs(`${baseName}_(Pokémon)`);
+          const rawParagraphs = wiki.paragraphs.length
+            ? wiki.paragraphs
+            : (species?.flavor_text_entries || []).filter(e => e.language.name === 'en').slice(0, 2).map(e => e.flavor_text.replace(/\f|\n/g, ' '));
+          const displayParagraphs = state.activeModal.showOriginal
+            ? rawParagraphs
+            : await Promise.all(rawParagraphs.map(t => translatePT(t)));
+
+          const badges = [];
+          if (species?.is_legendary) badges.push(`<span class="tag legend">Lendário</span>`);
+          if (species?.is_mythical) badges.push(`<span class="tag myth">Mítico</span>`);
+          if (species?.is_baby) badges.push(`<span class="tag baby">Bebê</span>`);
+
+          box.innerHTML = `
+            <div class="tag-row">${badges.join('')}</div>
+            <div class="kv-grid" style="margin-bottom:14px;">
+              <div class="kv"><span>Altura</span><strong>${(p.height / 10).toFixed(1)} m</strong></div>
+              <div class="kv"><span>Peso</span><strong>${(p.weight / 10).toFixed(1)} kg</strong></div>
+              <div class="kv"><span>Geração</span><strong>${cap(species?.generation?.name || '—')}</strong></div>
+              <div class="kv"><span>Habitat</span><strong>${cap(species?.habitat?.name || '—')}</strong></div>
+              <div class="kv"><span>Taxa de Captura</span><strong>${species?.capture_rate ?? '—'}</strong></div>
+              <div class="kv"><span>Felicidade Base</span><strong>${species?.base_happiness ?? '—'}</strong></div>
+              <div class="kv"><span>Crescimento</span><strong>${cap(species?.growth_rate?.name || '—')}</strong></div>
+              <div class="kv"><span>Grupos de Ovos</span><strong>${(species?.egg_groups || []).map(g => cap(g.name)).join(', ') || '—'}</strong></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong style="font-size:0.85rem; color:#ff8c98;">RESUMO ENCICLOPÉDICO (BULBAPEDIA)</strong>
+              <button type="button" class="small-btn" id="toggleLangBtn">${state.activeModal.showOriginal ? 'Traduzir para PT-BR' : 'Ver original (EN)'}</button>
+            </div>
+            <div class="wiki-paragraphs">
+              ${displayParagraphs.map(t => `<p>${t}</p>`).join('')}
+            </div>
+            <div style="margin-top:12px;">
+              <a class="small-btn" href="${wiki.wikiUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none; display:inline-block;">
+                Abrir página completa na Bulbapedia ↗
+              </a>
+            </div>
+          `;
+          el('toggleLangBtn')?.addEventListener('click', () => {
+            state.activeModal.showOriginal = !state.activeModal.showOriginal;
+            renderModalTab('about');
+          });
+          return;
+        }
+
+        if (tab === 'stats') {
+          const labels = { hp: 'HP', attack: 'Ataque', defense: 'Defesa', 'special-attack': 'Atq. Esp.', 'special-defense': 'Def. Esp.', speed: 'Velocidade' };
+          const total = p.stats.reduce((s, x) => s + x.base_stat, 0);
+          box.innerHTML = p.stats.map(s => {
+            const pct = Math.min(100, Math.round((s.base_stat / 180) * 100));
+            return `
+              <div class="stat-row">
+                <span>${labels[s.stat.name] || s.stat.name}</span>
+                <span>${s.base_stat}</span>
+                <div class="stat-track"><div class="stat-fill" style="width:${pct}%"></div></div>
+              </div>
+            `;
+          }).join('') + `<div style="margin-top:12px; font-weight:800; color:var(--gold);">Total (BST): ${total}</div>`;
+          return;
+        }
+
+        if (tab === 'evo') {
+          box.innerHTML = `<div class="status-bar">Carregando linha evolutiva...</div>`;
+          const spName = species?.name || p.name;
+          let override = REGIONAL_EVO_OVERRIDES[spName];
+          if (typeof override === 'string') override = REGIONAL_EVO_OVERRIDES[override];
+
+          if (override) {
+            box.innerHTML = `<div class="evo-section">` + override.map(grp => `
+              <div>
+                <div class="evo-group-title">${grp.title}</div>
+                <div class="evo-tree">
+                  ${grp.nodes.map((n, i) => `
+                    ${i > 0 ? `<div class="evo-arrow"><span>→</span><span>${n.cond || ''}</span></div>` : ''}
+                    <div class="evo-node" data-evo="${n.id}">
+                      <img src="${artUrl(n.id)}" alt="${n.label}" />
+                      <small>#${n.id}</small>
+                      <strong>${n.label}</strong>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('') + `</div>`;
+            box.querySelectorAll('.evo-node').forEach(n => n.addEventListener('click', () => openModal(Number(n.dataset.evo))));
+            return;
+          }
+
+          if (!species?.evolution_chain?.url) {
+            box.innerHTML = `<p style="color:var(--muted);">Linha evolutiva indisponível.</p>`;
+            return;
+          }
+          const chainData = await fetchJson(species.evolution_chain.url);
+          const formatCond = d => {
+            if (!d) return '';
+            if (d.min_level) return `Nível ${d.min_level}`;
+            if (d.item) return cap(d.item.name);
+            if (d.trigger?.name === 'trade') return 'Troca';
+            if (d.min_happiness) return `Amizade ${d.min_happiness}+`;
+            return cap(d.trigger?.name || 'Evolução');
+          };
+          const renderNode = node => {
+            const id = idFromUrl(node.species.url);
+            const self = `
+              <div class="evo-node" data-evo="${id}">
+                <img src="${artUrl(id)}" alt="${node.species.name}" />
+                <small>#${String(id).padStart(4,'0')}</small>
+                <strong>${cap(node.species.name)}</strong>
+              </div>`;
+            if (!node.evolves_to || !node.evolves_to.length) return self;
+            const branches = node.evolves_to.map(child => `
+              <div class="evo-branch-item">
+                <div class="evo-arrow"><span>→</span><span>${formatCond(child.evolution_details?.[0])}</span></div>
+                ${renderNode(child)}
+              </div>
+            `).join('');
+            return `<div class="evo-tree">${self}<div class="evo-branches">${branches}</div></div>`;
+          };
+          box.innerHTML = renderNode(chainData.chain);
+          box.querySelectorAll('.evo-node').forEach(n => n.addEventListener('click', () => openModal(Number(n.dataset.evo))));
+          return;
+        }
+
+        if (tab === 'games') {
+          const versions = new Set();
+          (p.game_indices || []).forEach(g => versions.add(g.version.name));
+          (species?.flavor_text_entries || []).forEach(f => versions.add(f.version.name));
+          const grouped = {};
+          versions.forEach(v => {
+            const gen = VERSION_GEN[v] || 'Outros Jogos';
+            if (!grouped[gen]) grouped[gen] = [];
+            grouped[gen].push(v);
+          });
+          const keys = Object.keys(grouped);
+          if (!keys.length) {
+            box.innerHTML = `<p style="color:var(--muted);">Nenhuma informação de jogo encontrada para esta forma.</p>`;
+            return;
+          }
+          box.innerHTML = keys.map(gen => `
+            <div class="gen-block">
+              <h4>${gen}</h4>
+              <div class="game-chips">
+                ${grouped[gen].map(v => `<span class="game-chip">${cap(v)}</span>`).join('')}
+              </div>
+            </div>
+          `).join('');
+          return;
+        }
+
+        if (tab === 'types') {
+          box.innerHTML = `<div class="status-bar">Carregando efetividade de tipos...</div>`;
+          const dmgMap = {};
+          for (const t of p.types) {
+            const tName = t.type.name;
+            if (!state.typeDataCache.has(tName)) {
+              state.typeDataCache.set(tName, await fetchJson(`https://pokeapi.co/api/v2/type/${tName}`));
+            }
+            const rel = state.typeDataCache.get(tName).damage_relations;
+            rel.double_damage_from.forEach(x => dmgMap[x.name] = (dmgMap[x.name] ?? 1) * 2);
+            rel.half_damage_from.forEach(x => dmgMap[x.name] = (dmgMap[x.name] ?? 1) * 0.5);
+            rel.no_damage_from.forEach(x => dmgMap[x.name] = 0);
+          }
+          const weak = Object.entries(dmgMap).filter(([, m]) => m > 1);
+          const resist = Object.entries(dmgMap).filter(([, m]) => m > 0 && m < 1);
+          const immune = Object.entries(dmgMap).filter(([, m]) => m === 0);
+
+          const groupHtml = (title, list) => `
+            <div class="gen-block">
+              <h4>${title}</h4>
+              <div class="types-row">
+                ${list.length ? list.map(([n, m]) => `<span class="type-badge" style="background:${TYPE_COLOR[n] || '#555'}">${TYPE_PT[n] || n} (${m}x)</span>`).join('') : '<span style="color:var(--muted);font-size:0.85rem;">Nenhum</span>'}
+              </div>
+            </div>`;
+          box.innerHTML = groupHtml('Fraquezas', weak) + groupHtml('Resistências', resist) + groupHtml('Imunidades', immune);
+        }
+      }
+
+      // Wire events
+      document.addEventListener('DOMContentLoaded', () => {
+        try {
+          initControls();
+          loadAllPokemonIndex();
+
+          el('brandHome').addEventListener('click', () => switchView('pokedex'));
+          document.querySelectorAll('.nav-tab').forEach(btn => {
+            btn.addEventListener('click', () => switchView(btn.dataset.view));
+          });
+
+          el('searchForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const q = el('searchInput').value.trim().toLowerCase();
+            if (q) openModal(q);
+          });
+
+          el('mCloseBtn').addEventListener('click', () => el('modalBackdrop').classList.remove('open'));
+          el('modalBackdrop').addEventListener('click', e => {
+            if (e.target === el('modalBackdrop')) el('modalBackdrop').classList.remove('open');
+          });
+          el('mShinyBtn').addEventListener('click', () => {
+            state.activeModal.shiny = !state.activeModal.shiny;
+            renderModalHeader();
+          });
+          el('mCryBtn').addEventListener('click', () => {
+            const url = state.activeModal.currentPokemon?.cries?.latest;
+            if (url) new Audio(url).play().catch(() => {});
+          });
+          el('mTabs').querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', () => renderModalTab(btn.dataset.tab));
+          });
+        } catch (err) {
+          showError(`Erro na inicialização da MPdéx: ${err.message}`);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
