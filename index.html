@@ -1932,10 +1932,33 @@ async function translatePT(text) {
             btn.addEventListener('click', () => switchView(btn.dataset.view));
           });
 
+          // Filtra a lista em tempo real conforme a pessoa digita
+          el('searchInput').addEventListener('input', e => {
+            state.searchQuery = e.target.value;
+            if (!el('view-pokedex').classList.contains('hidden')) {
+              renderDexGrid();
+            } else {
+              switchView('pokedex');
+              renderDexGrid();
+            }
+          });
+
+          // Ao clicar em Buscar ou apertar Enter
           el('searchForm').addEventListener('submit', e => {
             e.preventDefault();
             const q = el('searchInput').value.trim().toLowerCase();
-            if (q) openModal(q);
+            state.searchQuery = q;
+            if (!q) {
+              renderDexGrid();
+              return;
+            }
+            const exact = state.pokemonList.find(p => p.name.toLowerCase() === q || String(p.id) === q.replace(/^#/, ''));
+            if (exact) {
+              openModal(exact.id);
+            } else {
+              switchView('pokedex');
+              renderDexGrid();
+            }
           });
 
           el('mCloseBtn').addEventListener('click', () => el('modalBackdrop').classList.remove('open'));
