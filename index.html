@@ -1289,25 +1289,50 @@
         return res.json();
       }
 
-      async function translatePT(text) {
-        if (!text || !text.trim()) return text;
-        const key = 'mpdex_tr_' + text.slice(0, 120).replace(/\s+/g, '_');
-        try {
-          const cached = localStorage.getItem(key);
-          if (cached) return cached;
-        } catch {}
-        try {
-          const chunk = text.slice(0, 480);
-          const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=en|pt-BR`);
-          if (!res.ok) return text;
-          const data = await res.json();
-          const tr = data?.responseData?.translatedText || text;
-          try { localStorage.setItem(key, tr); } catch {}
-          return tr;
-        } catch {
-          return text;
-        }
+async function translatePT(text) {
+  if (!text || !text.trim()) return text;
+  const clean = text.trim();
+  const key = 'mpdex_tr_' + btoa(unescape(encodeURIComponent(clean.slice(0, 120)))).slice(0, 64);
+
+  try {
+    const cached = localStorage.getItem(key);
+    if (cached) return cached;
+  } catch {}
+
+  const chunk = clean.slice(0, 480);
+
+  // 1) Tenta primeiro pelo Google Translate endpoint público (bem menos limite de 429)
+  try {
+    const gRes = await fetch(
+      `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt-BR&dt=t&q=${encodeURIComponent(chunk)}`
+    );
+    if (gRes.ok) {
+      const gData = await gRes.json();
+      const tr = (gData[0] || []).map(part => part[0]).join('').trim();
+      if (tr) {
+        try { localStorage.setItem(key, tr); } catch {}
+        return tr;
       }
+    }
+  } catch {}
+
+  // 2) Fallback: MyMemory (só é usado se o primeiro falhar)
+  try {
+    const mRes = await fetch(
+      `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=en|pt-BR`
+    );
+    if (mRes.ok) {
+      const mData = await mRes.json();
+      const tr = mData?.responseData?.translatedText;
+      if (tr && !tr.toUpperCase().includes('MYMEMORY WARNING')) {
+        try { localStorage.setItem(key, tr); } catch {}
+        return tr;
+      }
+    }
+  } catch {}
+
+  return clean;
+}
 
       async function fetchWikiParagraphs(title) {
         if (state.wikiCache.has(title)) return state.wikiCache.get(title);
