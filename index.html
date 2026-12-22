@@ -854,12 +854,32 @@
     max-height: 300px;
   }
 }
-
 /* Telas bem estreitas (ex: iPhone SE / celulares menores) */
 @media (max-width: 390px) {
   .grid {
     grid-template-columns: 1fr;
   }
+}
+.not-found-box {
+  grid-column: 1 / -1;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 36px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.not-found-box h3 {
+  font-size: 1.2rem;
+  color: #fff;
+}
+.not-found-box p {
+  font-size: 0.9rem;
+  color: var(--muted);
+  max-width: 360px;
 }
   </style>
 </head>
