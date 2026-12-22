@@ -833,49 +833,16 @@
     gap: 8px;
   }
 
-/* Árvore evolutiva em fluxo vertical no celular */
+  /* Mantém a linha evolutiva igual ao PC, com rolagem lateral no celular */
+  #mTabContent {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
   .evo-tree {
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-  }
-
-  .evo-branches {
-    width: 100%;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .evo-branch-item {
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    width: 100%;
-  }
-
-  .evo-arrow {
-    flex-direction: row;
-    gap: 6px;
-    max-width: none;
-    margin: 2px 0;
-  }
-
-  /* Gira a seta horizontal (→) para apontar para baixo (↓) */
-  .evo-arrow span:first-child {
-    display: inline-block;
-    transform: rotate(90deg);
-  }
-
-  .evo-node {
-    width: 100%;
-    max-width: 180px;
-    padding: 10px;
-  }
-
-  .evo-node img {
-    width: 64px;
-    height: 64px;
+    flex-wrap: nowrap;
+    width: max-content;
+    padding-bottom: 10px;
   }
 
   /* Mapas no celular */
