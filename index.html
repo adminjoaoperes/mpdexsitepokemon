@@ -1467,8 +1467,16 @@ async function translatePT(text) {
         const grid = el('dexGrid');
         const status = el('dexStatus');
         const reg = REGIONS.find(r => r.id === state.region) || REGIONS[1];
+        const q = (state.searchQuery || '').trim().toLowerCase();
 
-        let list = state.pokemonList.filter(p => p.id >= reg.start && p.id <= reg.end);
+        // Se estiver digitando na busca, pesquisa em TODAS as regiões; senão respeita a região selecionada
+        let list = q
+          ? state.pokemonList.filter(p =>
+              p.name.toLowerCase().includes(q) ||
+              String(p.id).includes(q.replace(/^#/, ''))
+            )
+          : state.pokemonList.filter(p => p.id >= reg.start && p.id <= reg.end);
+
         if (state.favOnly) list = list.filter(p => state.favs.has(p.id));
 
         if (state.typeFilter !== 'all') {
@@ -1487,12 +1495,26 @@ async function translatePT(text) {
 
         const slice = list.slice(0, 60);
         if (!slice.length) {
-          grid.innerHTML = '';
-          status.textContent = 'Nenhum Pokémon encontrado com esses filtros.';
+          status.textContent = '';
+          grid.innerHTML = `
+            <div class="not-found-box">
+              <div style="font-size:2.4rem;">🔍</div>
+              <h3>Nenhum Pokémon encontrado</h3>
+              <p>${q ? `Não encontramos resultados para "<strong>${q}</strong>". Verifique a ortografia (nome em inglês) ou tente o número da Pokédex.` : 'Nenhum Pokémon encontrado com os filtros selecionados.'}</p>
+              ${q ? `<button type="button" class="btn-red" id="clearSearchBtn">Limpar busca</button>` : ''}
+            </div>
+          `;
+          el('clearSearchBtn')?.addEventListener('click', () => {
+            el('searchInput').value = '';
+            state.searchQuery = '';
+            renderDexGrid();
+          });
           return;
         }
 
-        status.textContent = `Exibindo ${slice.length} de ${list.length} Pokémon em ${reg.name}.`;
+        status.textContent = q
+          ? `Encontrados ${list.length} Pokémon para "${q}".`
+          : `Exibindo ${slice.length} de ${list.length} Pokémon em ${reg.name}.`;
         grid.innerHTML = slice.map(p => {
           const isFav = state.favs.has(p.id);
           return `
